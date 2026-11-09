@@ -1,0 +1,2 @@
+# pnpm blocks dependency install scripts by default; none of this package's dependencies need one.
+allowBuilds: {}
