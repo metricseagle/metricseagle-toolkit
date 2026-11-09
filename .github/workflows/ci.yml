@@ -1,0 +1,95 @@
+# T006 (spec 002): checks every PR must pass before it can merge into main
+# (constitution: "main MUST never be broken").
+# Actions are pinned to commit SHAs; the comment shows the release.
+#
+# Test steps call vitest with the shell's `node` directly, so the matrix version from
+# setup-node is the one under test; the e2e harness spawns the CLI with that same Node.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  test:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20.19.0", "22", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      # pnpm 11 needs Node >= 22.13: install, build and pack on Node 24 first ...
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Install the packed tarball for e2e
+        run: echo "METRICSEAGLE_E2E_CLI=$(node scripts/install-packed.mjs)" >> "$GITHUB_ENV"
+      # ... then run every suite on the matrix Node. The e2e suite spawns the installed CLI
+      # with this same Node (process.execPath).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Node version under test
+        run: node --version
+      - run: node node_modules/vitest/vitest.mjs run --project unit
+      - run: node node_modules/vitest/vitest.mjs run --project integration
+      - run: node node_modules/vitest/vitest.mjs run --project e2e
+
+  demo-e2e:
+    name: demo-e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:e2e:demo
+        env:
+          DEMO_APP_URL: ${{ vars.DEMO_APP_URL }}
+
+  constitution:
+    name: constitution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/check-constitution.mjs
+        env:
+          CONSTITUTION_READ_TOKEN: ${{ secrets.CONSTITUTION_READ_TOKEN }}
+          CONSTITUTION_SOURCE_PATH: ${{ vars.CONSTITUTION_SOURCE_PATH }}
