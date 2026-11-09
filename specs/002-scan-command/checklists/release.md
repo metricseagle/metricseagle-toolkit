@@ -19,4 +19,5 @@
 
 - [ ] Owner decision: publishing exposes the compiled code, but the constitution says code stays private during the build
 - [ ] npm trusted publisher configured for `metricseagle/metricseagle-toolkit`, workflow `release.yml`
-- [ ] `DEMO_APP_URL` set and `tests/e2e/demo-expected.json` filled (T061)
+- [x] `DEMO_APP_URL` set to `https://demo.metricseagle.com`
+- [ ] Demo app live at that URL and `tests/e2e/demo-expected.json` filled (T061)

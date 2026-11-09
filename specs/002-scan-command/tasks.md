@@ -527,6 +527,6 @@ Where the code differs from the task text:
 
 Open:
 
-- **T061**: the test is written and wired into CI (`demo-e2e` job). It fails in CI until the `DEMO_APP_URL` repository variable is set and `tests/e2e/demo-expected.json` is filled from a verified run.
+- **T061**: the test is written and wired into CI (`demo-e2e` job). `DEMO_APP_URL` is set to `https://demo.metricseagle.com` (decided 2026-11-09). The job fails until the demo app is deployed there (demo VPS, Cloudflare Tunnel; its own spec) and `tests/e2e/demo-expected.json` is filled from a verified run.
 - **T064**: automated suites pass on Node 20.19.0 and 24; metricseagle.com scanned 100/100, no findings, 0.2 s (2026-11-09). The `npx` timing from a clean machine (SC-006) and the 10 home-broadband runs (SC-003) need a published package. Recorded in `checklists/release.md`.
 - **T065**: not done. Publishing to npm makes the compiled code public, and the constitution says "Code stays private during the build" (Business and Licensing Constraints). Needs an owner decision: wait for launch, or reserve the name with an empty placeholder package.

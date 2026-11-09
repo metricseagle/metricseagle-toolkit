@@ -33,7 +33,7 @@ Expected for metricseagle.com (it passes Observatory at A+): no critical or high
 | `pnpm test:unit` | Detectors catch every planted key shape and drop every placeholder; masking never leaks; header, TLS and weight rules give the right severity; scoring and ordering | FR-010, FR-012–FR-014, FR-016–FR-018, FR-020–FR-023, SC-001, SC-002 |
 | `pnpm test:integration` | Scanner core against fixture HTTP/HTTPS servers with generated certificates: each user story's acceptance scenarios, edge cases (redirect off-domain, non-HTML, 404/500, local target, limits, 28 s budget) | US1–US6, Edge Cases, FR-019, FR-022, FR-031 |
 | `pnpm test:e2e` | Packed tarball, installed offline into a temp prefix, run as a child process against the fixtures: stdout/stderr split, notice before the first request, exit codes, JSON validates against the schema, request log equals the allowed set, no full secret in any output, timing | FR-001–FR-011, FR-024–FR-030, SC-002–SC-005 |
-| `pnpm test:e2e:demo` | Scans the live demo app (URL from the `DEMO_APP_URL` CI variable) and compares checks and severities with `tests/e2e/demo-expected.json` | Constitution VI |
+| `pnpm test:e2e:demo` | Scans the live demo app at `https://demo.metricseagle.com` (the `DEMO_APP_URL` repository variable) and compares checks and severities with `tests/e2e/demo-expected.json` | Constitution VI |
 
 ### Fixture sites (in `tests/fixtures/sites/`)
 
