@@ -1,0 +1,22 @@
+# Release Checklist: `metricseagle scan` (T064, T065)
+
+**Feature**: [spec.md](../spec.md)
+
+## Automated (2026-11-09)
+
+- [x] `pnpm lint`, `pnpm typecheck`: clean
+- [x] Unit 75/75, integration 45/45, e2e 36/36 on Node 24.22.2
+- [x] Unit 75/75, integration 45/45, e2e 36/36 on Node 20.19.0
+- [x] metricseagle.com scanned by hand: score 100/100, no findings, 0.2 s, exit 0
+
+## Needs a published package
+
+- [ ] SC-006: `npx metricseagle@<rc> scan <url>` from a clean machine, typing to score under 1 minute
+- [ ] SC-003: one real site of typical size (1 page, ~20 scripts), 10 runs from home broadband, at least 95% under 30 s
+- [ ] SC-007: 5 founders scan their own site; at least 4 can say their top fix and why
+
+## Release (T065)
+
+- [ ] Owner decision: publishing exposes the compiled code, but the constitution says code stays private during the build
+- [ ] npm trusted publisher configured for `metricseagle/metricseagle-toolkit`, workflow `release.yml`
+- [ ] `DEMO_APP_URL` set and `tests/e2e/demo-expected.json` filled (T061)

@@ -6,7 +6,7 @@ This is the run-and-verify guide. Paths are in the toolkit repository, `metricse
 
 ## Prerequisites
 
-- Node 20, 22 or 24; pnpm (version pinned in `package.json` `packageManager`).
+- Node 22.13 or later for development (pnpm 11 needs it); the CLI itself runs on Node 20.19 or later. pnpm version pinned in `package.json` `packageManager`.
 - Unit and integration suites need no network; everything runs on `127.0.0.1`. e2e installs the packed tarball from the local npm cache, so it needs the registry only on a cold cache. `test:e2e:demo` needs the demo app.
 
 ## Setup

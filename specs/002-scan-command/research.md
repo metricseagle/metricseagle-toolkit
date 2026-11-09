@@ -6,7 +6,8 @@ Each item records the decision, why, and what else was considered. Versions were
 
 ## R1. Runtime and Node versions
 
-- **Decision**: ship ESM JavaScript compiled from TypeScript, `"engines": { "node": ">=20" }`. CI tests on Node 20, 22 and 24.
+- **Decision**: ship ESM JavaScript compiled from TypeScript, `"engines": { "node": ">=20.19.0" }`. CI tests on Node 20.19.0, 22 and 24.
+- **Implementation note (2026-11-09)**: the floor is 20.19.0, not 20.0, because `htmlparser2` 12 requires it. pnpm 11 itself needs Node ≥ 22.13, so the CI test job installs, builds and installs the packed tarball on Node 24, then switches to the matrix Node to run every suite (see R12).
 - **Rationale**: Node 20 is an owner-mandated floor. Node 20 reached end of life on 30 Apr 2026, so many users run 22 or 24; the matrix covers all three. Everything used here (`node:util` `parseArgs`, `node:tls`, `node:zlib` with Brotli, `AbortSignal.timeout`) exists in Node 20.
 - **Alternatives**: raising the floor to 22 (cleaner, but it overrides the spec; raised as an open point in the completion report); bundling a single file with a bundler (smaller install, but one more tool to pin and review; not needed with 3 small runtime dependencies).
 
@@ -93,9 +94,9 @@ All rules run on: HTML inline scripts, same-origin scripts, and `sourcesContent`
 ## R12. Testing approach
 
 - **Decision**:
-  - **Unit** (Vitest 5.1.0): detectors, placeholder filter, masking, header rules, scoring, ordering, output formatting.
+  - **Unit** (Vitest 4.1.12, the version metricseagle-web uses; 5.1.0 needs Node ≥ 22.12): detectors, placeholder filter, masking, header rules, scoring, ordering, output formatting.
   - **Integration**: the scanner core runs in-process against fixture servers on `127.0.0.1` (HTTP and HTTPS) built with `node:http`/`node:https`. Certificates are generated per test run with `@peculiar/x509` 3.1.0 (dev only): a throwaway test CA, a valid leaf, an expired leaf, a not-yet-valid leaf, a wrong-host leaf, a self-signed leaf, and one expiring in 10 days. Nothing key-like is committed. The core accepts an injected `connectTo` map (host:port → 127.0.0.1:port) and extra CA certificates, so fixtures can use public-looking names such as `shop.example.test` and default ports.
-  - **End-to-end** (Constitution VI): the packed tarball (`npm pack`) is run as `npx --yes ./metricseagle-<v>.tgz scan …` in a child process against the same fixtures. The child gets the test CA through `NODE_EXTRA_CA_CERTS` and the port mapping through `METRICSEAGLE_SCAN_CONNECT_TO` (see [contracts/cli.md](./contracts/cli.md)). Every fixture server logs every request; tests assert that the log equals the allowed set (SC-004). A second e2e job scans the live demo app and checks a known expected report.
+  - **End-to-end** (Constitution VI): the packed tarball (`npm pack`) is installed offline from the pnpm store into a temp prefix (`scripts/install-packed.mjs`) and run as a child process with the test runner's own Node (`process.execPath`) against the same fixtures. Concurrency (FR-009) is measured inside the CLI process by a preloaded hook (`tests/e2e/inflight-recorder.cjs`); the server cannot measure it exactly because it sees the next request before it finishes writing the previous response. The child gets the test CA through `NODE_EXTRA_CA_CERTS` and the port mapping through `METRICSEAGLE_SCAN_CONNECT_TO` (see [contracts/cli.md](./contracts/cli.md)). Every fixture server logs every request; tests assert that the log equals the allowed set (SC-004). A second e2e job scans the live demo app and checks a known expected report.
 - **Rationale**: real sockets and real TLS test what users get, including certificate handling and wire sizes, without depending on third-party sites or DNS. Generating certificates at test time keeps Constitution VIII clean.
 - **Alternatives**: mocking `node:https` (cannot test TLS behaviour); `nip.io`/`localtest.me` names (external DNS, flaky in CI); committing test keys (harmless, but noisy for secret scanners and against the spirit of VIII).
 
@@ -110,7 +111,7 @@ All rules run on: HTML inline scripts, same-origin scripts, and `sourcesContent`
 - **Decision**:
   - Package name `metricseagle`, unscoped. Checked 2026-11-09: **not yet taken on npm**. Reserve it with the first release.
   - `bin: { "metricseagle": "dist/cli.js" }`, `"type": "module"`, `files: ["dist", "README.md", "LICENSE"]`.
-  - Built with `tsc` only (TypeScript 7.0.2).
+  - Built with `tsc` only (TypeScript 6.0.3). **Changed 2026-11-09 (R1 risk confirmed)**: typescript-eslint 8.72.1 supports TypeScript `>=4.8.4 <6.1.0`, so TypeScript 7 would leave lint without a parser. 6.0.3 matches metricseagle-web.
   - Exactly 3 runtime dependencies, pinned exactly: `htmlparser2` 12.0.0, `es-module-lexer` 3.0.4, `tldts` 7.4.19.
   - Published from GitHub Actions with npm trusted publishing (OIDC) and `--provenance`, so no npm token exists anywhere.
   - Each release attaches an SBOM made with `npm sbom --sbom-format cyclonedx`.
