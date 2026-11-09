@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metricseagle.com/schemas/scan-report/1.json",
+  "title": "metricseagle scan report",
+  "description": "Output of `metricseagle scan <url> --json`. formatVersion changes only with a breaking change (FR-030).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "tool", "requestedUrl", "finalUrl", "startedAt", "durationMs", "partial", "local", "score", "counts", "findings", "checks", "requests", "productionCheckUrl", "error"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "metricseagle" },
+        "version": { "type": "string" }
+      }
+    },
+    "requestedUrl": { "type": "string" },
+    "finalUrl": { "type": ["string", "null"] },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "partial": { "type": "boolean" },
+    "local": { "type": "boolean" },
+    "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100, "description": "Null only when error is set." },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low", "info"],
+      "properties": {
+        "critical": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "medium": { "type": "integer", "minimum": 0 },
+        "low": { "type": "integer", "minimum": 0 },
+        "info": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "checks": { "type": "array", "items": { "$ref": "#/$defs/checkResult" } },
+    "requests": { "type": "array", "items": { "$ref": "#/$defs/fetchedResource" } },
+    "productionCheckUrl": { "const": "https://metricseagle.com/?ref=scan#offers" },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "enum": ["invalid-url", "invalid-arguments", "unreachable", "offsite-redirect", "internal"] },
+            "message": { "type": "string" }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "checkId": {
+      "enum": ["secrets", "tls-certificate", "tls-protocol", "https-redirect", "page-status", "source-maps", "header-csp", "header-hsts", "header-framing", "header-nosniff", "header-referrer-policy", "supabase-rls", "ttfb", "page-weight"]
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "line", "column", "originalSource"],
+      "properties": {
+        "url": { "type": "string" },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "column": { "type": ["integer", "null"], "minimum": 1 },
+        "originalSource": { "type": ["string", "null"] }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check", "rule", "severity", "title", "fix", "evidence", "locations"],
+      "properties": {
+        "check": { "$ref": "#/$defs/checkId" },
+        "rule": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "title": { "type": "string", "maxLength": 80, "pattern": "^[^\\n]+$" },
+        "fix": { "type": "string", "maxLength": 160, "pattern": "^[^\\n]+$" },
+        "evidence": { "type": ["string", "null"] },
+        "locations": { "type": "array", "items": { "$ref": "#/$defs/location" } }
+      }
+    },
+    "checkResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "reason", "measured"],
+      "properties": {
+        "id": { "$ref": "#/$defs/checkId" },
+        "status": { "enum": ["passed", "failed", "skipped"] },
+        "reason": { "type": ["string", "null"] },
+        "measured": { "type": ["object", "null"] }
+      }
+    },
+    "fetchedResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "method", "purpose", "status", "wireBytes", "ttfbMs", "truncated", "error"],
+      "properties": {
+        "url": { "type": "string" },
+        "method": { "enum": ["GET", "HEAD"] },
+        "purpose": { "enum": ["page", "redirect", "http-check", "script", "import", "source-map"] },
+        "status": { "type": ["integer", "null"] },
+        "wireBytes": { "type": "integer", "minimum": 0 },
+        "ttfbMs": { "type": ["integer", "null"], "minimum": 0 },
+        "truncated": { "type": "boolean" },
+        "error": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
