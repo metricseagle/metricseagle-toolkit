@@ -17,7 +17,7 @@
 
 ## Release (T065)
 
-- [ ] Owner decision: publishing exposes the compiled code, but the constitution says code stays private during the build
+- [x] Owner decision (2026-11-10): **wait for launch**. Nothing is published to npm, not even a name placeholder, until the launch and licence decision
 - [ ] npm trusted publisher configured for `metricseagle/metricseagle-toolkit`, workflow `release.yml`
 - [x] `DEMO_APP_URL` set to `https://demo.metricseagle.com`
 - [ ] Demo app live at that URL and `tests/e2e/demo-expected.json` filled (T061)
