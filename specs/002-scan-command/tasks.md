@@ -383,7 +383,7 @@ Single package: `src/`, `tests/` at the toolkit repository root.
   - Scan the `clean`, `leaky` and `supabase-anon` fixtures with and without `--json`.
   - Assert that every recorded target is `127.0.0.1` on one of that fixture's ports, and that no target is a DNS lookup or a connection to anything else.
   - Add a lint check that `src/` contains no `metricseagle.com` URL outside `src/report/` (closing line) and `src/scan/http-client.ts` (User-Agent).
-- [ ] T061 Write the demo-app e2e in `tests/e2e/demo.e2e.test.ts` and `tests/e2e/demo-expected.json` (Constitution VI):
+- [X] T061 Write the demo-app e2e in `tests/e2e/demo.e2e.test.ts` and `tests/e2e/demo-expected.json` (Constitution VI):
   - Scan `process.env.DEMO_APP_URL` with the packed CLI and `--json`.
   - Assert exit code 0 or 1, schema validity, and that the check statuses and finding `rule`s equal `demo-expected.json`.
   - Fill `demo-expected.json` from the first verified run and review it by hand.
@@ -530,3 +530,4 @@ Open:
 - **T061**: the test is written and wired into CI (`demo-e2e` job). `DEMO_APP_URL` is set to `https://demo.metricseagle.com` (decided 2026-11-09). The job fails until the demo app is deployed there (demo VPS, Cloudflare Tunnel; its own spec) and `tests/e2e/demo-expected.json` is filled from a verified run.
 - **T064**: automated suites pass on Node 20.19.0 and 24; metricseagle.com scanned 100/100, no findings, 0.2 s (2026-11-09). The `npx` timing from a clean machine (SC-006) and the 10 home-broadband runs (SC-003) need a published package. Recorded in `checklists/release.md`.
 - **T065**: deferred to launch (owner, 2026-11-10). Publishing to npm makes the compiled code public, and the constitution says "Code stays private during the build"; nothing is published, not even a name placeholder, until the launch and licence decision.
+- **T061 filled** (2026-11-13): `demo-expected.json` from a verified scan of `https://demo.metricseagle.com`, which serves the spec-003 placeholder (bare nginx, no app yet; metricseagle-web `8d159bd`). Checked by hand: no CSP, HSTS, framing, nosniff or Referrer-Policy header (5 checks failed, 3 medium and 2 low findings); `http://` answers 301 to `https://`; no scripts or source maps; 611 bytes. Three runs gave the same result. It is refilled when metricseagle-web spec 004 replaces the placeholder with the demo app.
