@@ -20,15 +20,15 @@
 
 ## Technical Context
 
-**Language/Version**: TypeScript 7.0.2 compiled to ESM; runs on Node ≥ 20, tested on 20, 22 and 24 (R1).
+**Language/Version**: TypeScript 6.0.3 compiled to ESM; runs on Node ≥ 20.19.0, tested on 20.19.0, 22 and 24 (R1, R14; changed from TypeScript 7.0.2 and Node ≥ 20 during implementation).
 
-**Primary Dependencies**: 3 runtime dependencies, pinned exactly: `htmlparser2` 12.0.0, `es-module-lexer` 3.0.4 and `tldts` 7.4.19. Development only: `vitest` 5.1.0, `@peculiar/x509` 3.1.0 (test certificates) and a JSON Schema validator for contract tests. Everything else uses Node built-ins: `http`, `https`, `tls`, `zlib`, `util.parseArgs`.
+**Primary Dependencies**: 3 runtime dependencies, pinned exactly: `htmlparser2` 12.0.0, `es-module-lexer` 3.0.4 and `tldts` 7.4.19. Development only: `vitest` 4.1.12, `@peculiar/x509` 3.1.0 with `reflect-metadata` 0.2.2 (test certificates) and a JSON Schema validator for contract tests. Everything else uses Node built-ins: `http`, `https`, `tls`, `zlib`, `util.parseArgs`.
 
 **Storage**: N/A. Nothing is written to disk (FR-011).
 
 **Testing**: Vitest for unit and integration tests against loopback fixture servers. The e2e test runs the packed tarball with `npx` against those servers. A second e2e job scans the demo app (R12).
 
-**Target Platform**: Node 20+ on macOS, Linux and Windows, and Linux CI runners.
+**Target Platform**: Node 20.19+ on macOS, Linux and Windows, and Linux CI runners.
 
 **Project Type**: CLI, published as an npm package.
 
@@ -89,7 +89,7 @@ specs/002-scan-command/
 ### Source Code (`metricseagle-toolkit` repository root)
 
 ```text
-package.json             # name "metricseagle", bin, engines >=20, exact pins
+package.json             # name "metricseagle", bin, engines >=20.19.0, exact pins
 tsconfig.json
 src/
 ├── cli.ts               # entry: parseArgs, notice, dispatch, exit codes

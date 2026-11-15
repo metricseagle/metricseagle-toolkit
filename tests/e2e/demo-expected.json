@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "secrets": "passed",
+    "tls-certificate": "passed",
+    "tls-protocol": "passed",
+    "https-redirect": "passed",
+    "page-status": "passed",
+    "source-maps": "passed",
+    "header-csp": "failed",
+    "header-hsts": "failed",
+    "header-framing": "failed",
+    "header-nosniff": "failed",
+    "header-referrer-policy": "failed",
+    "supabase-rls": "passed",
+    "ttfb": "passed",
+    "page-weight": "passed"
+  },
+  "rules": [
+    "csp-missing:medium",
+    "framing-missing:medium",
+    "hsts-missing:medium",
+    "nosniff-missing:low",
+    "referrer-missing:low"
+  ]
+}
