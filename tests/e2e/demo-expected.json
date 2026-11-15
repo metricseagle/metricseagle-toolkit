@@ -5,13 +5,13 @@
     "tls-protocol": "passed",
     "https-redirect": "passed",
     "page-status": "passed",
-    "source-maps": "passed",
+    "source-maps": "failed",
     "header-csp": "failed",
     "header-hsts": "failed",
     "header-framing": "failed",
     "header-nosniff": "failed",
     "header-referrer-policy": "failed",
-    "supabase-rls": "passed",
+    "supabase-rls": "failed",
     "ttfb": "passed",
     "page-weight": "passed"
   },
@@ -20,6 +20,8 @@
     "framing-missing:medium",
     "hsts-missing:medium",
     "nosniff-missing:low",
-    "referrer-missing:low"
+    "public-source-maps:high",
+    "referrer-missing:low",
+    "supabase-anon-rls:info"
   ]
 }
