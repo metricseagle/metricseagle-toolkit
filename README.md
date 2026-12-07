@@ -87,3 +87,7 @@ pnpm test:e2e      # builds, packs and installs the tarball, then runs it agains
 ```
 
 The spec, plan and tasks are in [`specs/002-scan-command/`](specs/002-scan-command/). The project constitution is in [`.specify/memory/constitution.md`](.specify/memory/constitution.md), a copy of the canonical one in `metricseagle/metricseagle-constitution`.
+
+## Licence
+
+[Apache License 2.0](LICENSE).
