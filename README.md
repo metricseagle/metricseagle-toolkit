@@ -42,7 +42,7 @@ The default output is a report for people: score, findings from most to least se
 ### `--json` for CI
 
 ```bash
-npx metricseagle@0.1.0 scan https://staging.example.com --json > scan.json
+npx metricseagle@0.1.1 scan https://staging.example.com --json > scan.json
 ```
 
 Standard output holds exactly one JSON document; the authorization notice and errors go to standard error. The shape is documented in [`specs/002-scan-command/contracts/scan-report.schema.json`](specs/002-scan-command/contracts/scan-report.schema.json) (`formatVersion` 1). It includes every finding, every check with its status, and every URL the tool requested.
@@ -57,7 +57,7 @@ GitHub Actions example (pin an exact version):
 
 ```yaml
 - name: Outside-in scan
-  run: npx --yes metricseagle@0.1.0 scan "${{ vars.STAGING_URL }}" --json > scan.json
+  run: npx --yes metricseagle@0.1.1 scan "${{ vars.STAGING_URL }}" --json > scan.json
 - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
   if: always()
   with:

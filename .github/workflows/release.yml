@@ -1,6 +1,7 @@
-# T062 (spec 002): publish to npm on a v* tag, with provenance and an SBOM.
+# T062 (spec 002): stage an npm release on a v* tag, with provenance and an SBOM.
 # npm trusted publishing (OIDC): no NPM_TOKEN exists anywhere (Constitution VIII, research R14).
-# The trusted publisher must be configured on npmjs.com for this repository and workflow.
+# The trusted publisher on npmjs.com names this repository and workflow and allows only
+# `npm stage publish`.
 name: Release
 
 on:
@@ -33,10 +34,13 @@ jobs:
       - run: pnpm test:unit
       - run: pnpm test:integration
       - run: pnpm test:e2e
-      - run: npm publish --provenance --access public
+      # The SBOM comes first, so a failure here stops the run before anything is submitted.
+      # pnpm, not npm: `npm sbom` rejects a pnpm node_modules tree.
       - name: SBOM
-        run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
-      - name: GitHub release with the SBOM
+        run: pnpm sbom --sbom-format cyclonedx --prod > "$RUNNER_TEMP/sbom.cdx.json"
+      # Staged: the version goes live only after the owner approves it with 2FA.
+      - run: npm stage publish --provenance --access public
+      - name: Draft GitHub release with the SBOM
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" sbom.cdx.json --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/sbom.cdx.json" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
