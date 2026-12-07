@@ -2,7 +2,7 @@
   "name": "metricseagle",
   "version": "0.1.0",
   "description": "Passive outside-in production checks for a live site: leaked secret keys, source maps, security headers, HTTPS and TLS, speed and weight.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "bin": {
     "metricseagle": "dist/cli.js"
