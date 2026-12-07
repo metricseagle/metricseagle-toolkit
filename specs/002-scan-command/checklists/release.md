@@ -19,7 +19,7 @@
 
 - [x] Owner decision (2026-11-10): **wait for launch**. Nothing is published to npm, not even a name placeholder, until the launch and licence decision
 - [x] Owner decision (2026-12-07): publish under Apache-2.0 from a public repository, with staged releases (CI submits, the owner approves with 2FA)
-- [ ] `0.1.0` (first release, published by hand, no provenance) live on npm
+- [x] `0.1.0` (first release, published by hand, no provenance) live on npm (2026-12-07): shasum matches `main` at 44005d5; `npx` with an empty cache on the owner's machine scanned metricseagle.com (100/100) in 2.0 s. SC-006 still needs a clean machine
 - [ ] npm trusted publisher configured for `metricseagle/metricseagle-toolkit`, workflow `release.yml`
 - [x] `DEMO_APP_URL` set to `https://demo.metricseagle.com`
 - [x] Demo app live at that URL and `tests/e2e/demo-expected.json` filled (T061; placeholder for now, refilled with spec 004)
